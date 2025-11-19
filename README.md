@@ -1,255 +1,104 @@
 # 微信公众号 Markdown 编辑器
 
-Markdown 文档自动即时渲染为微信图文，让你不再为微信文章排版而发愁！只要你会基本的 Markdown 语法，就能做出一篇样式简洁而又美观大方的微信图文。
+一个专门用于编写、预览并复制微信公众号图文的 Web Markdown 编辑器。
 
-[微信公众号Markdown编辑器主页](https://md.flyeric.top)
+---
 
-![image-20250312下午55610311](images/wx-md-ui.png)
+## 一、如何启动和使用
 
-## 项目简介
+### 1. 启动本地开发
 
-本项目是一个基于 Web 的 Markdown 编辑器，专为微信公众号文章排版设计。它能够实时将 Markdown 文本转换为适合微信公众号的富文本格式，解决了微信公众号文章排版困难的问题。
+1. 安装依赖：
 
-### 为什么选择我们的工具？
+   ```bash
+   npm install
+   ```
 
-- **所见即所得**：左侧编辑，右侧实时预览，让你清楚了解文章最终效果
-- **一键复制**：一键复制为微信公众号格式，直接粘贴到公众号后台即可
-- **多种预览模式**：支持自适应、手机和宽屏三种预览模式，满足不同需求
-- **丰富的样式设置**：支持主题、字体、字号、主题色、代码主题等多种样式设置
-- **完全免费**：开源免费，无需注册，无需安装，打开即用
+2. 启动开发服务器：
 
-## 项目结构
+   ```bash
+   npm run dev
+   ```
 
-```
-md/
-├── public/
-├── src/
-│   ├── components/     # 组件目录
-│   ├── pages/          # 页面组件
-│   ├── styles/         # 样式文件
-│   ├── hooks/          # 自定义钩子
-│   ├── store/          # 状态管理
-│   ├── utils/          # 工具函数
-│   ├── config/         # 配置文件
-│   ├── assets/         # 静态资源
-│   ├── types/          # TypeScript类型定义
-│   ├── contexts/       # React上下文
-│   ├── App.tsx         # 应用入口组件
-│   └── main.tsx        # 应用入口文件
-├── package.json
-└── README.md
-```
+3. 浏览器访问终端输出的本地地址（默认类似 `http://localhost:5173`）。
 
-## 功能特性
+### 2. 基本使用流程
 
-- [x] **Markdown 基础语法支持**：
-  - 标题（H1-H6）、段落、引用、列表（有序/无序）
-  - 粗体、斜体、删除线、链接、图片
-  - 表格、分割线、代码（行内/块级）
-  - 代码块语法高亮（支持多种编程语言）
+1. 左侧输入 Markdown 文本。
+2. 右侧实时预览微信公众号排版效果。
+3. 点击工具栏中的复制按钮，将内容复制为公众号可用格式。
+4. 直接粘贴到微信公众号后台编辑器即可发布。
 
-- [x] **实时编辑与预览**：
-  - 左侧编辑，右侧实时预览
-  - 编辑区和预览区滚动同步
-  - 支持自适应、手机和宽屏三种预览模式
+> 如不需要 COS 上传图片或登录白名单功能，可暂时忽略下文两个配置文件。
 
-- [x] **样式设置**：
-  - 支持浅色、深色两种编辑器主题
-  - 支持多种字体和字号设置
-  - 支持多种主题色选择
-  - 支持多种代码高亮主题
+---
 
-- [x] **复制功能**：
-  - 支持复制为微信公众号格式
-  - 修正HTML结构，确保在微信公众号中正确显示
+## 二、`config_image.json` 配置（COS 图片上传）
 
-- [ ] **自定义 CSS 样式**：
-  - 支持自定义CSS样式
+如果希望在编辑器中上传图片到腾讯云 COS，需要在项目根目录新建 `config_image.json` 文件。
 
-- [ ] **更多的主题样式选择**：
-  - 支持更多的内置主题样式，满足不同的样式需求
+### 1. 必填字段
 
-- [ ] **黑夜模式**：
-  - 支持浅色、深色两种编辑器主题
+- `secretId`：腾讯云 API 密钥 SecretId。
+- `secretKey`：腾讯云 API 密钥 SecretKey。
+- `bucket`：COS 存储桶名称，例如：`example-1234567890`。
+- `region`：COS 地域标识，例如：`ap-guangzhou`。
 
-## 技术栈
+> 以上四个字段缺一不可，否则会在上传时抛出错误。
 
-- **前端框架**：React 19
-- **开发语言**：TypeScript
-- **编辑器**：CodeMirror 6 (通过@uiw/react-codemirror)
-- **Markdown解析**：Marked
-- **代码高亮**：Highlight.js
-- **HTML净化**：DOMPurify
-- **样式**：CSS/Less
-- **路由**：React Router
-- **构建工具**：Vite
+### 2. 可选字段
 
-## 安装与运行
+- `protocol`：访问协议，默认 `https`。
+  - 示例：`"https"`、`"http"`、`"https://"`、`"http://"` 均可。
+- `customDomain`：自定义访问域名（不带路径），如设置则优先使用此域名生成图片 URL。
+  - 示例：`"img.example.com"` 或 `"https://static.example.com"`。
+- `storagePath`：存储路径模板，用于生成 COS 对象 key。
+  - 支持占位符：`"${yyyy}"`、`"${MM}"`、`"${dd}"`、`"${hh}"`、`"${mm}"`、`"${ss}"`、`"${fileName}"`。
+  - 若为空或替换后为空，则自动使用时间戳+文件名作为 key。
+- `generateMarkdownLink`：是否生成 Markdown 图片语法。默认 `true`。
+  - `true`：返回 `![文件名](图片地址)`。
+  - `false`：只返回纯图片 URL。
 
-### 环境要求
+### 3. 示例配置
 
-- Node.js 18.0.0 或更高版本
-- npm 8.0.0 或更高版本
-
-### 安装依赖
-
-```bash
-npm install
+```json
+{
+  "secretId": "AKIDxxxxxxxxxxxxxxxxxxxx",
+  "secretKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "bucket": "your-bucket-1234567890",
+  "region": "ap-guangzhou",
+  "protocol": "https",
+  "customDomain": "img.example.com",
+  "storagePath": "wx-md/${yyyy}/${MM}/${dd}/${fileName}",
+  "generateMarkdownLink": true
+}
 ```
 
-### 开发模式运行
+> 可使用 `scripts/test_cos_config.py` 对 `config_image.json` 进行连通性和配置校验。
 
-```bash
-npm run dev
+---
+
+## 三、`name.txt` 白名单配置（登录校验）
+
+应用启动时会从项目根目录的 `name.txt` 中读取允许访问的姓名列表，用于简单的登录校验。
+
+### 1. 格式要求
+
+- 文件编码：UTF-8。
+- 每一行表示一个姓名。
+- 行首行尾的空白会被自动去除。
+- 为空行会被自动忽略。
+
+### 2. 示例 `name.txt`
+
+```text
+张三
+李四
+王五
+
+Alice
+Bob
 ```
 
-应用将在 http://localhost:5173 启动（或其他可用端口）。
+在登录页输入的姓名，必须与 `name.txt` 中某一行完全一致（去除前后空格后），否则会提示无访问权限。
 
-### 构建生产版本
-
-```bash
-npm run build
-```
-
-构建后的文件将生成在 `dist` 目录中。
-
-### 预览生产版本
-
-```bash
-npm run preview
-```
-
-## Docker 镜像构建与部署
-
-### 2. 构建 Docker 镜像
-
-#### 本地构建（当前架构）
-
-```bash
-docker build -t your-repo/wx-md:latest .
-```
-
-#### 跨平台构建并推送到远程仓库
-
-请先确保已登录目标镜像仓库，并将 `your-repo/wx-md:latest` 替换为你的仓库地址。
-
-**常用平台组合：**
-
-- 生产环境推荐：`linux/amd64,linux/arm64`
-- 更广泛兼容（含树莓派、老设备）：`linux/amd64,linux/arm64,linux/arm/v7`
-
-**示例命令：**
-
-```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t your-repo/wx-md:latest --push .
-```
-
-或
-
-```bash
-docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t your-repo/wx-md:latest --push .
-```
-
-### 3. 使用 docker-compose 部署
-
-```bash
-cd deploy
-docker-compose build
-docker-compose up -d
-```
-
-### 4. 访问服务
-
-浏览器访问：
-
-```
-http://localhost
-```
-
-## 使用指南
-
-### 基本使用
-
-1. 在左侧编辑区输入Markdown格式的文本
-2. 右侧会实时显示渲染后的HTML效果
-3. 点击顶部工具栏的"复制"按钮可以复制为微信公众号格式
-4. 直接粘贴到微信公众号后台编辑器中即可
-
-### 样式设置
-
-工具栏提供了多种样式设置选项：
-
-- **主题**：选择编辑器的外观主题（浅色/深色）
-- **字体**：选择预览区的字体
-- **字号**：选择预览区的字号大小
-- **主题色**：选择预览区的主题色
-- **代码主题**：选择代码块的高亮主题
-- **关于**：展示 Github 源码
-
-### 预览模式
-
-工具栏提供了三种预览模式：
-
-- **自适应**：预览区宽度自适应窗口大小
-- **手机**：模拟手机屏幕宽度（375px）
-- **宽屏**：固定宽度（900px）
-
-## 开发指南
-
-### 项目结构说明
-
-- `src/components`：存放可复用的UI组件
-- `src/pages`：存放页面级组件
-- `src/hooks`：存放自定义React Hooks
-- `src/utils`：存放工具函数
-- `src/config`：存放配置文件
-- `src/contexts`：存放React Context
-- `src/store`：存放状态管理相关代码
-- `src/styles`：存放全局样式文件
-- `src/types`：存放TypeScript类型定义
-- `src/assets`：存放静态资源文件
-
-### 核心组件
-
-- `MarkdownEditor`：主编辑器组件，负责协调编辑器和预览区
-- `Toolbar`：工具栏组件，提供各种设置选项
-
-### 核心功能实现
-
-- `renderMarkdown`：Markdown渲染函数，将Markdown文本转换为HTML
-- `useCopy`：复制功能Hook，处理复制为微信公众号格式
-- `useStore`：状态管理Hook，处理内容和设置的存储
-- `ThemeContext`：主题上下文，负责主题的实时应用
-
-## 贡献指南
-
-我们欢迎任何形式的贡献，包括但不限于：
-
-- 提交bug报告
-- 提交功能请求
-- 提交代码修复
-- 提交新功能实现
-- 改进文档
-
-### 贡献步骤
-
-1. Fork本仓库
-2. 创建你的特性分支 (`git checkout -b feature/amazing-feature`)
-3. 提交你的更改 (`git commit -m 'Add some amazing feature'`)
-4. 推送到分支 (`git push origin feature/amazing-feature`)
-5. 打开一个Pull Request
-
-## 许可证
-
-本项目采用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。
-
-## 联系方式
-
-如有任何问题或建议，请通过以下方式联系我们：
-
-- 提交 [Issue](https://github.com/flyeric0212/wx-md/issues)
-- 发送邮件至 [bo.liang0212@outlook.com](mailto:bo.liang0212@outlook.com)
-
-## 致谢
-
-感谢所有为本项目做出贡献的开发者和用户。
